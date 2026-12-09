@@ -1,0 +1,10 @@
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+const port = process.env.PORT || '8081';
+const home = join(process.cwd(), '__spring_canvas__', 'home');
+mkdirSync(home, { recursive: true });
+const env = { ...process.env, EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1', CI: '1', __UNSAFE_EXPO_HOME_DIRECTORY: home, EXPO_NO_GIT_STATUS: '1', BROWSER: 'none' };
+const child = spawn(process.execPath, [join(process.cwd(), 'node_modules/expo/bin/cli'), 'start', '--web', '--port', port, '--host', 'localhost'], { stdio: 'inherit', env });
+child.on('exit', (c) => process.exit(c ?? 1));
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => child.kill(s));
